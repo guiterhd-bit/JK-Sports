@@ -1,7 +1,7 @@
 {
   "applicationId": "com.jk.sports",
-  "versionCode": 1,
-  "versionName": "1.1",
-  "apkUrl": "",
-  "notes": "Initial JK Sports build"
+  "versionCode": 12,
+  "versionName": "1.12",
+  "apkUrl": "https://github.com/guiterhd-bit/JK-Sports/releases/download/build-12/app-release.apk",
+  "notes": "JK Sports update"
 }
