@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 object Updater {
 
     private const val VERSION_URL =
-        "https://raw.githubusercontent.com/xiaomi308hd/JK-Sports/main/version.json"
+        "https://raw.githubusercontent.com/guiterhd-bit/JK-Sports/main/version.json"
 
     /** Client riêng để tải APK (~8 MB): timeout rộng hơn client chung vì mạng TV/điện thoại có thể chậm. */
     private val downloadClient by lazy {
