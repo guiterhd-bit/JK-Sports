@@ -196,8 +196,9 @@ class PlayerActivity : AppCompatActivity() {
                 stroke = 0x22FFFFFF, swDp = 1f, sheen = 0x10FFFFFF)
         }
         // Lề trái chừa chỗ cho đồng hồ thời gian của trình phát (-00:01 · 00:12) để không bị che.
+        val compactScreen = resources.configuration.screenWidthDp < 520
         root.addView(streamBox, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.LEFT)
-            .also { it.setMargins(dp(180), 0, 0, dp(12)) })
+            .also { it.setMargins(dp(if (compactScreen) 12 else 180), 0, dp(12), dp(12)) })
 
         view.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
             val show = visibility == View.VISIBLE

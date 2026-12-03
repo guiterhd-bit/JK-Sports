@@ -1,5 +1,7 @@
 # JK Sports
 
+Ứng dụng hỗ trợ Android TV và điện thoại Android (giao diện tự co giãn theo màn hình). Danh sách trận đấu/nhà đài được tải từ một nguồn M3U duy nhất trong `Config.DEFAULT_SOURCE_URL`.
+
 ## Phát hành APK production và cập nhật trong ứng dụng
 
 Mỗi lần push lên `main` hoặc chạy thủ công workflow `Build APK`, GitHub Actions sẽ build APK Release, ký bằng keystore production gốc, xác minh chữ ký/package/version, phát hành GitHub Release rồi cập nhật `version.json`. Ứng dụng chỉ mời cập nhật khi `versionCode` từ GitHub lớn hơn phiên bản đang cài.

@@ -280,7 +280,6 @@ class MainActivity : AppCompatActivity() {
             box.addView(t, LinearLayout.LayoutParams(MATCH, WRAP).also { it.bottomMargin = dp(8) })
             return t
         }
-        row("Nguồn phát: ${currentSource().name}") { dialog.dismiss(); askSource() }
         fun filterText() = if (prefs.getBoolean("filter", true)) "Lọc theo giờ: Bật" else "Lọc theo giờ: Tắt"
         row(filterText(), accent = prefs.getBoolean("filter", true)) { t ->
             val on = !prefs.getBoolean("filter", true)
