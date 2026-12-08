@@ -652,8 +652,8 @@ class MainActivity : AppCompatActivity() {
             val ad = ChannelAdapter(sorted, gridMode = gridMode) { openPlayer(it) }
             adapters += ad
             content.addView(RecyclerView(this).apply {
-                // Trang chủ/Trực tiếp: 3 trận mỗi hàng; Highlight giữ bố cục 5 video mỗi hàng.
-                layoutManager = if (gridMode) GridLayoutManager(this@MainActivity, if (highlightMode) 5 else 3)
+                // Trang chủ, Trực tiếp và Highlight đều hiển thị 3 thẻ mỗi hàng.
+                layoutManager = if (gridMode) GridLayoutManager(this@MainActivity, 3)
                     else LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
                 adapter = ad
                 itemAnimator = null
