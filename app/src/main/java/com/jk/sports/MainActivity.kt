@@ -629,14 +629,21 @@ class MainActivity : AppCompatActivity() {
             })
             content.addView(head)
 
-            val sorted = list.sortedWith(
-                compareBy<Pair<Channel, State>>({ rank[it.second]!! }, { it.first.start ?: 0L })
-            )
             val highlightMode = activeSection == "highlight"
+            // Highlight: ưu tiên trận mới nhất trước, không giới hạn số lượng; các mục còn lại
+            // vẫn giữ thứ tự trạng thái và giờ thi đấu như trước.
+            val sorted = if (highlightMode) {
+                list.sortedByDescending { it.first.start ?: Long.MIN_VALUE }
+            } else {
+                list.sortedWith(
+                    compareBy<Pair<Channel, State>>({ rank[it.second]!! }, { it.first.start ?: 0L })
+                )
+            }
             val ad = ChannelAdapter(sorted, gridMode = highlightMode) { openPlayer(it) }
             adapters += ad
             content.addView(RecyclerView(this).apply {
-                layoutManager = if (highlightMode) GridLayoutManager(this@MainActivity, if (compact) 2 else 3)
+                // Yêu cầu Highlight: cố định 5 trận trên mỗi hàng trên mọi kích thước màn hình.
+                layoutManager = if (highlightMode) GridLayoutManager(this@MainActivity, 5)
                     else LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
                 adapter = ad
                 itemAnimator = null
