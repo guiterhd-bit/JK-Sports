@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var tvHeading: TextView
     private lateinit var content: LinearLayout
+    private lateinit var sportBarHost: LinearLayout
     private lateinit var btnReload: ImageView
     private var spinAnim: ObjectAnimator? = null
     private lateinit var pillUpdate: TextView
@@ -211,6 +212,12 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(8), dp(8), 0, dp(4))
         }
         col.addView(tvStatus)
+        // Khu vực bộ môn nằm ngoài ScrollView: luôn cố định khi cuộn danh sách trận.
+        sportBarHost = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        col.addView(sportBarHost, LinearLayout.LayoutParams(MATCH, WRAP))
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(40))
@@ -559,6 +566,8 @@ class MainActivity : AppCompatActivity() {
         } else highlightSearch = null
 
         // Bộ lọc bộ môn dạng chip cuộn ngang, luôn nằm phía trên các nhóm trận đấu.
+        sportBarHost.removeAllViews()
+        sportBarHost.visibility = if (activeSection == "home" || activeSection == "live") View.VISIBLE else View.GONE
         if (activeSection == "home" || activeSection == "live") {
             val sportBar = HorizontalScrollView(this).apply {
                 isHorizontalScrollBarEnabled = false
@@ -597,7 +606,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             sportBar.addView(sportRow)
-            content.addView(sportBar, LinearLayout.LayoutParams(MATCH, WRAP).also {
+            sportBarHost.addView(sportBar, LinearLayout.LayoutParams(MATCH, WRAP).also {
                 it.topMargin = dp(2)
                 it.bottomMargin = dp(4)
             })
@@ -639,11 +648,12 @@ class MainActivity : AppCompatActivity() {
                     compareBy<Pair<Channel, State>>({ rank[it.second]!! }, { it.first.start ?: 0L })
                 )
             }
-            val ad = ChannelAdapter(sorted, gridMode = highlightMode) { openPlayer(it) }
+            val gridMode = activeSection == "home" || activeSection == "live" || highlightMode
+            val ad = ChannelAdapter(sorted, gridMode = gridMode) { openPlayer(it) }
             adapters += ad
             content.addView(RecyclerView(this).apply {
-                // Yêu cầu Highlight: cố định 5 trận trên mỗi hàng trên mọi kích thước màn hình.
-                layoutManager = if (highlightMode) GridLayoutManager(this@MainActivity, 5)
+                // Trang chủ/Trực tiếp: 3 trận mỗi hàng; Highlight giữ bố cục 5 video mỗi hàng.
+                layoutManager = if (gridMode) GridLayoutManager(this@MainActivity, if (highlightMode) 5 else 3)
                     else LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
                 adapter = ad
                 itemAnimator = null
