@@ -45,6 +45,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import java.net.URI
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
@@ -288,6 +289,16 @@ class PlayerActivity : AppCompatActivity() {
         }
         u = u.replace(" ", "%20")
         if (u.startsWith("//")) u = "http:$u"
+        // Giờ Vàng TV trong M3U trả về trang trận keovip88.net/team/<id>, không phải URL video.
+        if (u.contains("keovip88.net", true) && !headers.containsKey("Referer")) {
+            headers["Referer"] = "https://keovip88.net/"
+            headers["Origin"] = "https://keovip88.net"
+        }
+        // Luồng Lương Sơn dùng broadcaster-station và yêu cầu Referer của trang nguồn.
+        if (u.contains("broadcaster-station.ebaclofen.org", true) && !headers.containsKey("Referer")) {
+            headers["Referer"] = "https://luongson8.org/"
+            headers["Origin"] = "https://luongson8.org"
+        }
         return Source(u, headers, label)
     }
 
@@ -341,7 +352,15 @@ class PlayerActivity : AppCompatActivity() {
         attempts = buildAttempts(src.url, src.headers, listUrl)
         playUrl = src.url
         mime = if (src.url.contains(".m3u8", true)) MimeTypes.APPLICATION_M3U8 else null
-        if (!direct.containsMatchIn(src.url)) { // link rút gọn / không đuôi => giải về link thật
+        if (src.url.contains("keovip88.net/team/", true)) {
+            // Trang Giờ Vàng được phân tích để lấy URL HLS/MP4 nhúng trong player.
+            val extracted = withContext(Dispatchers.IO) { extractEmbeddedStream(src.url, src.headers) }
+            if (!extracted.isNullOrBlank()) {
+                playUrl = extracted
+                mime = if (extracted.contains(".m3u8", true)) MimeTypes.APPLICATION_M3U8 else null
+                attempts = buildAttempts(playUrl, src.headers, listUrl)
+            }
+        } else if (!direct.containsMatchIn(src.url)) { // link rút gọn / không đuôi => giải về link thật
             try {
                 val a = attempts[0]
                 val (u, type) = withContext(Dispatchers.IO) { Net.resolve(src.url, a.headers, a.ua) }
@@ -350,6 +369,43 @@ class PlayerActivity : AppCompatActivity() {
             } catch (_: Exception) { }
         }
         startAttempt()
+    }
+
+    /**
+     * Trích xuất HLS/MP4 từ trang phát nhúng (hiện dùng cho Giờ Vàng TV).
+     * Theo tối đa 3 lớp iframe; giữ Referer của trang cha khi gọi máy chủ video.
+     */
+    private fun extractEmbeddedStream(pageUrl: String, headers: Map<String, String>): String? {
+        val visited = hashSetOf<String>()
+        var current = pageUrl
+        repeat(3) {
+            if (!visited.add(current)) return null
+            val request = okhttp3.Request.Builder().url(current)
+                .header("User-Agent", headers["User-Agent"] ?: Net.UA)
+                .header("Referer", headers["Referer"] ?: pageUrl)
+                .apply { headers["Cookie"]?.let { header("Cookie", it) } }
+                .build()
+            val html = runCatching { Net.client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use ""
+                response.body?.string().orEmpty()
+            } }.getOrNull().orEmpty()
+            if (html.isBlank()) return null
+            val normalized = html.replace("\\/", "/").replace("\\u0026", "&")
+                .replace("\\u003d", "=").replace("&amp;", "&")
+            val media = Regex("""https?://[^\s\"'<>\\]+?\.(?:m3u8|mp4|mpd)(?:\?[^\s\"'<>\\]*)?""", RegexOption.IGNORE_CASE)
+                .find(normalized)?.value?.trimEnd(')', ']', ',')
+            if (!media.isNullOrBlank()) return media
+            val relativeMedia = Regex("""[\"']([^\"']+\.(?:m3u8|mp4|mpd)(?:\?[^\"']*)?)[\"']""", RegexOption.IGNORE_CASE)
+                .find(normalized)?.groupValues?.getOrNull(1)
+            if (!relativeMedia.isNullOrBlank()) {
+                val resolved = runCatching { URI(current).resolve(relativeMedia).toString() }.getOrNull()
+                if (!resolved.isNullOrBlank()) return resolved
+            }
+            val iframe = Regex("""<iframe[^>]+src=[\"']([^\"']+)[\"']""", RegexOption.IGNORE_CASE)
+                .find(normalized)?.groupValues?.getOrNull(1) ?: return null
+            current = runCatching { URI(current).resolve(iframe).toString() }.getOrDefault(iframe)
+        }
+        return null
     }
 
     private fun swapScheme(u: String): String = when {

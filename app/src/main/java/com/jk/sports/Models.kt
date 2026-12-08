@@ -6,6 +6,7 @@ object Config {
 
     /** Nguồn dữ liệu duy nhất của ứng dụng (cố định, không cho nhập link khác); tự tải lại mỗi DATA_REFRESH_MIN phút. */
     const val DEFAULT_SOURCE_URL = "https://raw.githubusercontent.com/guiterhd-bit/API-JK-Sports/refs/heads/main/thethao.m3u"
+    const val HIGHLIGHT_SOURCE_URL = "https://raw.githubusercontent.com/guiterhd-bit/API-JK-Sports/refs/heads/main/highlight.m3u"
 
     /** Nguồn M3U duy nhất dùng chung cho Android TV và điện thoại Android. */
     data class DataSource(val name: String, val url: String)

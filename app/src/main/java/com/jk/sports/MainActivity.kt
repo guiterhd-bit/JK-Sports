@@ -53,6 +53,9 @@ class MainActivity : AppCompatActivity() {
     private var activeSection = "home"
 
     private var all: List<Channel> = emptyList()
+    private var highlights: List<Channel> = emptyList()
+    private var loadingHighlights = false
+    private var lastHighlightRefreshAt = 0L
     private var lastSig = ""
     private var secs = 0
     private var loadingData = false
@@ -76,7 +79,10 @@ class MainActivity : AppCompatActivity() {
             tvTime.text = timeFmt.format(now)
             render()
             secs++
-            if (secs % 30 == 0) refreshDataIfDue()          // tự kiểm tra playlist mỗi 30 giây; tải lại khi đủ 2 phút
+            if (secs % 30 == 0) {
+                refreshDataIfDue()
+                refreshHighlightsIfDue()
+            }
             if (secs % 600 == 0) checkUpdate()              // 10 phút kiểm tra bản APK mới một lần
             ui.postDelayed(this, 1000 - now.time % 1000)
         }
@@ -203,7 +209,7 @@ class MainActivity : AppCompatActivity() {
         clock.addView(tvDate); clock.addView(tvTime)
         bar.addView(clock, LinearLayout.LayoutParams(WRAP, WRAP).also { it.rightMargin = dp(10) })
         val iconSize = dp(if (compact) 36 else 42)
-        btnReload = iconButton(R.drawable.ic_refresh, "Làm mới") { load(); checkUpdate(manual = false) }
+        btnReload = iconButton(R.drawable.ic_refresh, "Làm mới") { if (activeSection == "highlight") loadHighlights() else load(); checkUpdate(manual = false) }
         val btnSettings = iconButton(R.drawable.ic_settings, "Cài đặt") { openSettings() }
         bar.addView(btnReload, LinearLayout.LayoutParams(iconSize, iconSize))
         bar.addView(btnSettings, LinearLayout.LayoutParams(iconSize, iconSize).also { it.leftMargin = dp(6) })
@@ -255,6 +261,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun selectSection(section: String) {
         activeSection = section
+        if (section == "highlight") loadHighlights()
         when (section) {
             "home" -> prefs.edit().putString("sport", "").putBoolean("live_only", false).apply()
             "live" -> prefs.edit().putBoolean("live_only", true).apply()
@@ -428,6 +435,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun refreshHighlightsIfDue() {
+        val interval = Config.DATA_REFRESH_MIN * 60_000L
+        if (activeSection == "highlight" && !loadingHighlights &&
+            (lastHighlightRefreshAt == 0L || System.currentTimeMillis() - lastHighlightRefreshAt >= interval)) {
+            loadHighlights(silent = true)
+        }
+    }
+
+    private fun loadHighlights(silent: Boolean = false) {
+        if (loadingHighlights) return
+        loadingHighlights = true
+        if (!silent && highlights.isEmpty()) tvStatus.text = "Đang tải video Highlight…"
+        lifecycleScope.launch {
+            try {
+                val result = SourceLoader.loadCatalog(Config.HIGHLIGHT_SOURCE_URL)
+                if (result.channels.isEmpty()) error("Nguồn Highlight không có video hợp lệ")
+                highlights = result.channels
+                lastHighlightRefreshAt = System.currentTimeMillis()
+                lastSig = ""
+                if (activeSection == "highlight") render(true)
+                if (activeSection == "highlight") {
+                    tvStatus.text = "Highlight · ${highlights.size} video · Tự làm mới mỗi ${Config.DATA_REFRESH_MIN} phút"
+                }
+            } catch (e: Exception) {
+                if (activeSection == "highlight") {
+                    tvStatus.text = if (highlights.isEmpty())
+                        "Không tải được Highlight: ${Config.scrub(e.message)}"
+                    else "Không cập nhật được · Đang giữ ${highlights.size} video đã tải trước đó"
+                }
+            } finally {
+                loadingHighlights = false
+            }
+        }
+    }
+
     // ---------- hiển thị ----------
     private fun savedOrder() = (prefs.getString("order", "") ?: "").split("\n").filter { it.isNotBlank() }
     private fun favs(): Set<String> = prefs.getStringSet("fav", emptySet()) ?: emptySet()
@@ -443,8 +485,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render(force: Boolean = false) {
-        if (all.isEmpty() && activeSection != "highlight" && activeSection != "standings") {
+        val sourceItems = if (activeSection == "highlight") highlights else all
+        if (sourceItems.isEmpty() && activeSection != "standings") {
             if (force) content.removeAllViews()
+            if (activeSection == "highlight" && !loadingHighlights) loadHighlights(silent = true)
             return
         }
         val now = System.currentTimeMillis()
@@ -452,29 +496,26 @@ class MainActivity : AppCompatActivity() {
         val hid = hidden()
         val sport = currentSport()
         val liveOnly = prefs.getBoolean("live_only", false)
-        val items = all.map { it to it.state(now) }
-            .filter { (!filter || it.second != State.ENDED) && it.first.group !in hid }
-            .filter { !liveOnly || it.second == State.LIVE }
-            .filter { sport == null || it.first.sport == sport }
+        val items = sourceItems.map { it to it.state(now) }
+            .filter { activeSection == "highlight" || ((!filter || it.second != State.ENDED) && it.first.group !in hid) }
+            .filter { activeSection == "highlight" || !liveOnly || it.second == State.LIVE }
+            .filter { activeSection == "highlight" || sport == null || it.first.sport == sport }
         val sig = activeSection + filter.toString() + liveOnly.toString() + (sport?.name ?: "") + hid.sorted().joinToString(",") + "#" +
             items.joinToString("|") { it.first.name + it.first.url + it.first.detail + it.second }
         if (!force && sig == lastSig) return
         lastSig = sig
 
         content.removeAllViews(); adapters.clear()
-        if (activeSection == "highlight" || activeSection == "standings") {
-            val title = if (activeSection == "highlight") "HIGHLIGHT" else "BẢNG XẾP HẠNG"
-            val detail = if (activeSection == "highlight")
-                "Mục Highlight đã được bố trí riêng. Nội dung video sẽ xuất hiện khi nguồn Highlight được kết nối với ứng dụng."
-            else
-                "Khu vực Bảng xếp hạng đã sẵn sàng cho dữ liệu giải đấu. Hiện nguồn dữ liệu của ứng dụng chưa cung cấp bảng xếp hạng."
+        if (activeSection == "standings") {
+            val title = "BẢNG XẾP HẠNG"
+            val detail = "Nguồn M3U hiện tại chưa cung cấp dữ liệu bảng xếp hạng."
             content.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 background = Glass.glass(this@MainActivity, 22f, tint = 0xC9101D2D.toInt())
                 setPadding(dp(24), dp(34), dp(24), dp(34))
                 addView(TextView(this@MainActivity).apply {
-                    text = if (activeSection == "highlight") "▶" else "▤"
+                    text = "▤"
                     textSize = 42f; gravity = Gravity.CENTER; setTextColor(Glass.AMBER)
                 }, LinearLayout.LayoutParams(MATCH, WRAP))
                 addView(TextView(this@MainActivity).apply {
@@ -487,14 +528,14 @@ class MainActivity : AppCompatActivity() {
                     setTextColor(Glass.TEXT2)
                 })
             }, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(28) })
-            tvStatus.text = if (activeSection == "highlight") "Video nổi bật" else "Thống kê giải đấu"
+            tvStatus.text = "Thống kê giải đấu"
             return
         }
         tvStatus.text = when {
             items.isEmpty() && liveOnly -> "Hiện chưa có trận đang trực tiếp phù hợp với bộ lọc. Bấm “Trực tiếp” lần nữa để xem tất cả."
             items.isEmpty() && sport != null -> "Chưa có trận/kênh môn ${sport.label}. Chọn “Tất cả” để xem đầy đủ."
             items.isEmpty() && hid.isNotEmpty() -> "Tất cả nhóm đang ẩn. Mở “Sắp xếp” để hiện lại."
-            else -> "Đang hiển thị ${items.size}/${all.size} trận/kênh · ${items.map { it.first.group }.distinct().size} nhóm" +
+            else -> "Đang hiển thị ${items.size}/${sourceItems.size} ${if (activeSection == "highlight") "video" else "trận/kênh"} · ${items.map { it.first.group }.distinct().size} nhóm" +
                 if (hid.isNotEmpty()) " · ${hid.size} nhóm đang ẩn" else ""
         }
         val rank = mapOf(State.LIVE to 0, State.ALWAYS to 1, State.UPCOMING to 2, State.ENDED to 3)
