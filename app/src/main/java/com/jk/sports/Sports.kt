@@ -2,11 +2,11 @@ package com.jk.sports
 
 import java.text.Normalizer
 
-enum class Sport(val label: String) {
-    FOOTBALL("Bóng đá"),
-    BASKETBALL("Bóng rổ"),
-    VOLLEYBALL("Bóng chuyền"),
-    BILLIARDS("Billiards")
+enum class Sport(val label: String, val symbol: String) {
+    FOOTBALL("Bóng đá", "⚽"),
+    BASKETBALL("Bóng rổ", "🏀"),
+    VOLLEYBALL("Bóng chuyền", "🏐"),
+    BILLIARDS("Billiards", "🎱")
 }
 
 /** Đoán bộ môn từ tên giải/trận/kênh (bỏ dấu, không phân biệt hoa thường). */
