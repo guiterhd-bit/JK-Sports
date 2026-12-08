@@ -12,6 +12,7 @@ import android.os.Looper
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +28,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import kotlinx.coroutines.launch
@@ -55,6 +57,8 @@ class MainActivity : AppCompatActivity() {
     private var all: List<Channel> = emptyList()
     private var highlights: List<Channel> = emptyList()
     private var loadingHighlights = false
+    private var highlightQuery = ""
+    private var highlightSearch: EditText? = null
     private var lastHighlightRefreshAt = 0L
     private var lastSig = ""
     private var secs = 0
@@ -153,20 +157,7 @@ class MainActivity : AppCompatActivity() {
         navButton("highlight", "Highlight", "▣") { selectSection("highlight") }
         navButton("standings", "Bảng xếp hạng", "▤") { selectSection("standings") }
 
-        sidebar.addView(View(this).apply { setBackgroundColor(0x447D91AA) },
-            LinearLayout.LayoutParams(MATCH, dp(1)).also { it.topMargin = dp(10); it.bottomMargin = dp(10) })
-        sidebar.addView(TextView(this).apply {
-            text = "BỘ MÔN"; setTextColor(Glass.TEXT2); textSize = 10f
-            setTypeface(typeface, Typeface.BOLD); letterSpacing = 1.2f
-            setPadding(dp(8), dp(4), 0, dp(8))
-        })
-        Sport.values().forEach { sport ->
-            navButton("sport_${sport.name}", sport.label, sport.symbol) {
-                activeSection = "home"
-                selectSport(if (currentSport() == sport) null else sport)
-                styleNavigation()
-            }
-        }
+        // Danh mục bộ môn được đưa lên đầu danh sách trận đấu để dễ thao tác trên điện thoại.
         shell.addView(sidebar, LinearLayout.LayoutParams(sideWidth, MATCH).also { it.rightMargin = dp(10) })
 
         val col = LinearLayout(this).apply {
@@ -286,7 +277,6 @@ class MainActivity : AppCompatActivity() {
             val selected = when {
                 key == activeSection -> true
                 key == "live" && activeSection == "live" -> true
-                key.startsWith("sport_") -> activeSection == "home" && currentSport()?.let { key == "sport_${it.name}" } == true
                 else -> false
             }
             button.background = if (selected) Glass.accentButton(this, 13f) else Glass.button(this, 13f)
@@ -496,11 +486,13 @@ class MainActivity : AppCompatActivity() {
         val hid = hidden()
         val sport = currentSport()
         val liveOnly = prefs.getBoolean("live_only", false)
+        val query = if (activeSection == "highlight") highlightQuery.trim() else ""
         val items = sourceItems.map { it to it.state(now) }
+            .filter { pair -> query.isBlank() || listOfNotNull(pair.first.name, pair.first.group, pair.first.detail, pair.first.homeName, pair.first.awayName).any { it.contains(query, ignoreCase = true) } }
             .filter { activeSection == "highlight" || ((!filter || it.second != State.ENDED) && it.first.group !in hid) }
             .filter { activeSection == "highlight" || !liveOnly || it.second == State.LIVE }
             .filter { activeSection == "highlight" || sport == null || it.first.sport == sport }
-        val sig = activeSection + filter.toString() + liveOnly.toString() + (sport?.name ?: "") + hid.sorted().joinToString(",") + "#" +
+        val sig = activeSection + filter.toString() + liveOnly.toString() + (sport?.name ?: "") + hid.sorted().joinToString(",") + query + "#" +
             items.joinToString("|") { it.first.name + it.first.url + it.first.detail + it.second }
         if (!force && sig == lastSig) return
         lastSig = sig
@@ -532,14 +524,87 @@ class MainActivity : AppCompatActivity() {
             return
         }
         tvStatus.text = when {
+            items.isEmpty() && activeSection == "highlight" && highlightQuery.isNotBlank() -> "Không tìm thấy video phù hợp với từ khóa “$highlightQuery”."
             items.isEmpty() && liveOnly -> "Hiện chưa có trận đang trực tiếp phù hợp với bộ lọc. Bấm “Trực tiếp” lần nữa để xem tất cả."
             items.isEmpty() && sport != null -> "Chưa có trận/kênh môn ${sport.label}. Chọn “Tất cả” để xem đầy đủ."
             items.isEmpty() && hid.isNotEmpty() -> "Tất cả nhóm đang ẩn. Mở “Sắp xếp” để hiện lại."
             else -> "Đang hiển thị ${items.size}/${sourceItems.size} ${if (activeSection == "highlight") "video" else "trận/kênh"} · ${items.map { it.first.group }.distinct().size} nhóm" +
                 if (hid.isNotEmpty()) " · ${hid.size} nhóm đang ẩn" else ""
         }
+        if (activeSection == "highlight") {
+            val search = EditText(this).apply {
+                hint = "Tìm trận, đội bóng hoặc giải đấu…"
+                setSingleLine(true)
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                setHintTextColor(Glass.TEXT2)
+                inputType = InputType.TYPE_CLASS_TEXT
+                imeOptions = EditorInfo.IME_ACTION_SEARCH
+                setPadding(dp(16), dp(10), dp(16), dp(10))
+                background = Glass.glass(this@MainActivity, 16f, tint = 0xD9101D2D.toInt())
+                setText(highlightQuery)
+                setOnEditorActionListener { _, actionId, _ ->
+                    if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                        highlightQuery = text?.toString().orEmpty()
+                        lastSig = ""
+                        render(true)
+                        true
+                    } else false
+                }
+            }
+            highlightSearch = search
+            content.addView(search, LinearLayout.LayoutParams(MATCH, dp(48)).also {
+                it.topMargin = dp(8); it.bottomMargin = dp(8)
+            })
+        } else highlightSearch = null
+
+        // Bộ lọc bộ môn dạng chip cuộn ngang, luôn nằm phía trên các nhóm trận đấu.
+        if (activeSection == "home" || activeSection == "live") {
+            val sportBar = HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                overScrollMode = View.OVER_SCROLL_NEVER
+                clipToPadding = false
+            }
+            val sportRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(2), dp(6), dp(2), dp(8))
+            }
+            fun addSportChip(label: String, glyph: String, selected: Boolean, onClick: () -> Unit) {
+                val chip = TextView(this).apply {
+                    text = "$glyph  $label"
+                    gravity = Gravity.CENTER
+                    textSize = if (compact) 12f else 13f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(if (selected) Color.WHITE else Glass.TEXT2)
+                    setPadding(dp(14), dp(10), dp(14), dp(10))
+                    background = if (selected) Glass.accentButton(this@MainActivity, 18f)
+                        else Glass.button(this@MainActivity, 18f)
+                    isFocusable = true
+                    isClickable = true
+                    setOnClickListener { onClick() }
+                }
+                sportRow.addView(chip, LinearLayout.LayoutParams(WRAP, dp(40)).also {
+                    it.rightMargin = dp(7)
+                })
+            }
+            addSportChip("Tất cả", "✦", currentSport() == null) {
+                selectSport(null)
+            }
+            Sport.values().forEach { sport ->
+                addSportChip(sport.label, sport.symbol, currentSport() == sport) {
+                    selectSport(if (currentSport() == sport) null else sport)
+                }
+            }
+            sportBar.addView(sportRow)
+            content.addView(sportBar, LinearLayout.LayoutParams(MATCH, WRAP).also {
+                it.topMargin = dp(2)
+                it.bottomMargin = dp(4)
+            })
+        }
+
         val rank = mapOf(State.LIVE to 0, State.ALWAYS to 1, State.UPCOMING to 2, State.ENDED to 3)
-        val grouped = items.groupBy { it.first.group }
+        val grouped = items.groupBy { it.first.group.ifBlank { "Khác" } }
         orderedGroups(grouped.keys.toList()).forEach { g ->
             val list = grouped.getValue(g)
             val head = LinearLayout(this).apply {
@@ -559,7 +624,7 @@ class MainActivity : AppCompatActivity() {
                 head.addView(logoView, LinearLayout.LayoutParams(dp(40), dp(40)).also { it.leftMargin = dp(10) })
             }
             head.addView(TextView(this).apply {
-                text = g; setTextColor(Color.WHITE); textSize = if (compact) 22f else 28f
+                text = if (activeSection == "highlight") "$g  ·  ${list.size} video" else g; setTextColor(Color.WHITE); textSize = if (compact) 18f else 22f
                 setTypeface(typeface, Typeface.BOLD); setPadding(dp(if (stationLogo == null) 10 else 8), 0, 0, 0)
             })
             content.addView(head)
@@ -567,15 +632,18 @@ class MainActivity : AppCompatActivity() {
             val sorted = list.sortedWith(
                 compareBy<Pair<Channel, State>>({ rank[it.second]!! }, { it.first.start ?: 0L })
             )
-            val ad = ChannelAdapter(sorted) { openPlayer(it) }
+            val highlightMode = activeSection == "highlight"
+            val ad = ChannelAdapter(sorted, gridMode = highlightMode) { openPlayer(it) }
             adapters += ad
             content.addView(RecyclerView(this).apply {
-                layoutManager = LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
+                layoutManager = if (highlightMode) GridLayoutManager(this@MainActivity, if (compact) 2 else 3)
+                    else LinearLayoutManager(this@MainActivity, LinearLayoutManager.HORIZONTAL, false)
                 adapter = ad
                 itemAnimator = null
                 clipToPadding = false
                 overScrollMode = View.OVER_SCROLL_NEVER
-            })
+                isNestedScrollingEnabled = false
+            }, LinearLayout.LayoutParams(MATCH, WRAP).also { if (highlightMode) it.bottomMargin = dp(12) })
         }
     }
 

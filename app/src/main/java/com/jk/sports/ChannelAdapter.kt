@@ -23,6 +23,7 @@ import java.util.Locale
 /** Match card: two team crests, VS, team names, league and kickoff. */
 class ChannelAdapter(
     private val items: List<Pair<Channel, State>>,
+    private val gridMode: Boolean = false,
     private val onClick: (Channel) -> Unit
 ) : RecyclerView.Adapter<ChannelAdapter.VH>() {
 
@@ -58,7 +59,7 @@ class ChannelAdapter(
             isFocusable = true
             isClickable = true
             setPadding(dp(8), dp(8), dp(8), dp(8))
-            layoutParams = RecyclerView.LayoutParams(dp(244), dp(174)).also { it.rightMargin = dp(10) }
+            layoutParams = RecyclerView.LayoutParams(if (gridMode) ViewGroup.LayoutParams.MATCH_PARENT else dp(244), dp(if (gridMode) 166 else 174)).also { if (!gridMode) it.rightMargin = dp(10) }
             // Android TV: làm nổi bật rõ thẻ đang được remote chọn.
             // Trước đây thẻ chỉ có nền/viền cố định nên trạng thái focus khó nhận biết.
             fun cardShape(fill: Int, stroke: Int, strokeWidth: Int) = GradientDrawable().apply {
