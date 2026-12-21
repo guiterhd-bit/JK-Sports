@@ -507,7 +507,11 @@ class MainActivity : AppCompatActivity() {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     background = Glass.glass(this@MainActivity, 16f, tint = 0xD9101D2D.toInt()); setPadding(dp(10), dp(8), dp(12), dp(8))
                     isFocusable = true; isClickable = true
-                    setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(video.url))) } }
+                    setOnClickListener {
+                        startActivity(Intent(this@MainActivity, YoutubePlayerActivity::class.java)
+                            .putExtra(YoutubePlayerActivity.EXTRA_URL, video.url)
+                            .putExtra(YoutubePlayerActivity.EXTRA_TITLE, video.title))
+                    }
                 }
                 val thumb = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true }
                 if (video.thumbnail.isNotBlank()) thumb.load(video.thumbnail)
