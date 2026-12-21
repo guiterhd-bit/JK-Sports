@@ -544,18 +544,53 @@ class MainActivity : AppCompatActivity() {
         tabs.addView(tabRow); content.addView(tabs)
         val comp = data.competitions.firstOrNull { it.code == selectedCompetition } ?: data.competitions.first()
         content.addView(TextView(this).apply { text = "${comp.name}  ·  ${comp.season}"; setTextColor(Color.WHITE); textSize = 19f; setTypeface(typeface, Typeface.BOLD); setPadding(dp(4), dp(8), 0, dp(10)) })
-        fun cell(parent: LinearLayout, label: String, width: Int, weight: Float = 0f, align: Int = Gravity.CENTER) {
-            parent.addView(TextView(this@MainActivity).apply { text = label; setTextColor(Glass.TEXT2); textSize = 10f; gravity = align; maxLines = 1 }, if (weight > 0) LinearLayout.LayoutParams(0, WRAP, weight) else LinearLayout.LayoutParams(dp(width), WRAP))
+        fun cell(
+            parent: LinearLayout, label: String, width: Int, weight: Float = 0f,
+            align: Int = Gravity.CENTER, color: Int = 0xFFF1F6FC.toInt(), size: Float = 12f,
+            bold: Boolean = true
+        ) {
+            parent.addView(TextView(this@MainActivity).apply {
+                text = label; setTextColor(color); textSize = size; gravity = align; maxLines = 1
+                if (bold) setTypeface(typeface, Typeface.BOLD)
+            }, if (weight > 0) LinearLayout.LayoutParams(0, WRAP, weight) else LinearLayout.LayoutParams(dp(width), WRAP))
         }
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Glass.glass(this@MainActivity, 10f, tint = 0xCC12243A.toInt()); setPadding(dp(8), dp(9), dp(8), dp(9)) }
-        cell(header, "#", 26); cell(header, "ĐỘI BÓNG", 0, 1f, Gravity.START); cell(header, "TR", 28); cell(header, "T-H-B", 42); cell(header, "HS", 32); cell(header, "Đ", 28); content.addView(header)
+        // Nền gần như đục để ảnh sân vận động không xuyên qua chữ và số liệu.
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = Glass.glass(this@MainActivity, 10f, tint = 0xF20A1728.toInt(), stroke = 0x80FFFFFF.toInt(), sheen = 0x16FFFFFF)
+            setPadding(dp(8), dp(10), dp(8), dp(10))
+        }
+        cell(header, "#", 26, color = 0xFFBFCFE0.toInt(), size = 11f)
+        cell(header, "ĐỘI BÓNG", 0, 1f, Gravity.START, color = 0xFFFFFFFF.toInt(), size = 11f)
+        cell(header, "TR", 28, color = 0xFFE7EFF8.toInt(), size = 11f)
+        cell(header, "T-H-B", 42, color = 0xFFE7EFF8.toInt(), size = 11f)
+        cell(header, "HS", 32, color = 0xFFE7EFF8.toInt(), size = 11f)
+        cell(header, "Đ", 28, color = 0xFFFFD27A.toInt(), size = 11f)
+        content.addView(header)
         comp.rows.forEach { team ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(10), dp(8), dp(10)); background = Glass.glass(this@MainActivity, 10f, tint = if (team.position <= 4) 0x553080C0 else 0x55102030) }
-            cell(row, team.position.toString(), 26)
-            row.addView(TextView(this).apply { text = team.team; setTextColor(Color.WHITE); textSize = 12f; maxLines = 2; setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP, 1f))
-            cell(row, team.played.toString(), 28); cell(row, "${team.won}-${team.drawn}-${team.lost}", 42); cell(row, (if (team.goalDifference > 0) "+" else "") + team.goalDifference, 32)
-            row.addView(TextView(this).apply { text = team.points.toString(); setTextColor(Glass.AMBER); textSize = 13f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(dp(28), WRAP))
-            content.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(3) })
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(11), dp(8), dp(11))
+                background = Glass.glass(
+                    this@MainActivity, 10f,
+                    tint = if (team.position <= 4) 0xF01A3552.toInt() else 0xF0122032.toInt(),
+                    stroke = if (team.position <= 4) 0x665BADEB.toInt() else 0x55FFFFFF,
+                    sheen = 0x12FFFFFF
+                )
+            }
+            cell(row, team.position.toString(), 26, color = 0xFFB8C9DA.toInt(), size = 12f)
+            row.addView(TextView(this).apply {
+                text = team.team; setTextColor(0xFFFFFFFF.toInt()); textSize = 13f
+                maxLines = 2; setTypeface(typeface, Typeface.BOLD)
+            }, LinearLayout.LayoutParams(0, WRAP, 1f))
+            cell(row, team.played.toString(), 28, color = 0xFFF2F6FC.toInt(), size = 12f)
+            cell(row, "${team.won}-${team.drawn}-${team.lost}", 42, color = 0xFFF2F6FC.toInt(), size = 12f)
+            cell(row, (if (team.goalDifference > 0) "+" else "") + team.goalDifference, 32, color = 0xFF69D7F2.toInt(), size = 12f)
+            row.addView(TextView(this).apply {
+                text = team.points.toString(); setTextColor(0xFFFFC45E.toInt()); textSize = 14f
+                gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
+            }, LinearLayout.LayoutParams(dp(28), WRAP))
+            content.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(4) })
         }
         tvStatus.text = "Cập nhật: ${data.updatedAt.ifBlank { "theo lịch tự động" }} · ${comp.rows.size} đội"
     }
