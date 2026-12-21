@@ -56,7 +56,11 @@ class MainActivity : AppCompatActivity() {
     private var activeSection = "home"
 
     private var all: List<Channel> = emptyList()
-    private var highlights: List<Channel> = emptyList()
+    private var highlights: List<SportsData.Highlight> = emptyList()
+    private var standings: SportsData.StandingsResult? = null
+    private var selectedCompetition = ""
+    private var loadingStandings = false
+    private var lastSportsRefreshAt = 0L
     private var loadingHighlights = false
     private var highlightQuery = ""
     private var highlightSearch: EditText? = null
@@ -87,6 +91,7 @@ class MainActivity : AppCompatActivity() {
             if (secs % 30 == 0) {
                 refreshDataIfDue()
                 refreshHighlightsIfDue()
+                refreshSportsDataIfDue()
             }
             if (secs % 600 == 0) checkUpdate()              // 10 phút kiểm tra bản APK mới một lần
             ui.postDelayed(this, 1000 - now.time % 1000)
@@ -201,7 +206,7 @@ class MainActivity : AppCompatActivity() {
         clock.addView(tvDate); clock.addView(tvTime)
         bar.addView(clock, LinearLayout.LayoutParams(WRAP, WRAP).also { it.rightMargin = dp(10) })
         val iconSize = dp(if (compact) 36 else 42)
-        btnReload = iconButton(R.drawable.ic_refresh, "Làm mới") { if (activeSection == "highlight") loadHighlights() else load(); checkUpdate(manual = false) }
+        btnReload = iconButton(R.drawable.ic_refresh, "Làm mới") { when (activeSection) { "highlight" -> loadHighlights(); "standings" -> loadStandings(); else -> load() }; checkUpdate(manual = false) }
         val btnSettings = iconButton(R.drawable.ic_settings, "Cài đặt") { openSettings() }
         bar.addView(btnReload, LinearLayout.LayoutParams(iconSize, iconSize))
         bar.addView(btnSettings, LinearLayout.LayoutParams(iconSize, iconSize).also { it.leftMargin = dp(6) })
@@ -260,6 +265,7 @@ class MainActivity : AppCompatActivity() {
     private fun selectSection(section: String) {
         activeSection = section
         if (section == "highlight") loadHighlights()
+        if (section == "standings") loadStandings()
         when (section) {
             "home" -> prefs.edit().putString("sport", "").putBoolean("live_only", false).apply()
             "live" -> prefs.edit().putBoolean("live_only", true).apply()
@@ -433,38 +439,125 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshHighlightsIfDue() {
-        val interval = Config.DATA_REFRESH_MIN * 60_000L
+        val interval = 30 * 60_000L
         if (activeSection == "highlight" && !loadingHighlights &&
-            (lastHighlightRefreshAt == 0L || System.currentTimeMillis() - lastHighlightRefreshAt >= interval)) {
-            loadHighlights(silent = true)
+            (lastHighlightRefreshAt == 0L || System.currentTimeMillis() - lastHighlightRefreshAt >= interval)) loadHighlights(silent = true)
+    }
+
+    private fun refreshSportsDataIfDue() {
+        val interval = 6 * 60 * 60_000L
+        if (System.currentTimeMillis() - lastSportsRefreshAt >= interval) {
+            if (activeSection == "standings" && !loadingStandings) loadStandings(silent = true)
+            if (activeSection == "highlight" && !loadingHighlights) loadHighlights(silent = true)
         }
     }
 
     private fun loadHighlights(silent: Boolean = false) {
         if (loadingHighlights) return
         loadingHighlights = true
-        if (!silent && highlights.isEmpty()) tvStatus.text = "Đang tải video Highlight…"
+        lastHighlightRefreshAt = System.currentTimeMillis()
+        if (!silent && highlights.isEmpty()) tvStatus.text = "Đang cập nhật Highlight…"
         lifecycleScope.launch {
             try {
-                val result = SourceLoader.loadCatalog(Config.HIGHLIGHT_SOURCE_URL)
-                if (result.channels.isEmpty()) error("Nguồn Highlight không có video hợp lệ")
-                highlights = result.channels
-                lastHighlightRefreshAt = System.currentTimeMillis()
-                lastSig = ""
+                highlights = SportsData.loadHighlights()
+                lastHighlightRefreshAt = System.currentTimeMillis(); lastSportsRefreshAt = lastHighlightRefreshAt
                 if (activeSection == "highlight") render(true)
-                if (activeSection == "highlight") {
-                    tvStatus.text = "Highlight · ${highlights.size} video · Tự làm mới mỗi ${Config.DATA_REFRESH_MIN} phút"
-                }
             } catch (e: Exception) {
-                if (activeSection == "highlight") {
-                    tvStatus.text = if (highlights.isEmpty())
-                        "Không tải được Highlight: ${Config.scrub(e.message)}"
-                    else "Không cập nhật được · Đang giữ ${highlights.size} video đã tải trước đó"
+                if (activeSection == "highlight") tvStatus.text = if (highlights.isEmpty()) "Chưa tải được dữ liệu Highlight. Kiểm tra kết nối hoặc chờ lần cập nhật tiếp theo." else "Không cập nhật được · Đang giữ ${highlights.size} video đã tải trước đó"
+            } finally { loadingHighlights = false }
+        }
+    }
+
+    private fun loadStandings(silent: Boolean = false) {
+        if (loadingStandings) return
+        loadingStandings = true
+        lastSportsRefreshAt = System.currentTimeMillis()
+        if (!silent && standings == null) tvStatus.text = "Đang tải bảng xếp hạng…"
+        lifecycleScope.launch {
+            try {
+                standings = SportsData.loadStandings(); lastSportsRefreshAt = System.currentTimeMillis()
+                if (selectedCompetition.isBlank() || standings?.competitions?.none { it.code == selectedCompetition } == true) selectedCompetition = standings?.competitions?.firstOrNull()?.code.orEmpty()
+                if (activeSection == "standings") render(true)
+            } catch (e: Exception) {
+                if (activeSection == "standings") tvStatus.text = if (standings == null) "Chưa có dữ liệu bảng xếp hạng. Dữ liệu sẽ được đồng bộ khi máy chủ hoàn tất lần cập nhật đầu tiên." else "Không thể làm mới · Đang hiển thị dữ liệu đã tải trước đó"
+            } finally { loadingStandings = false }
+        }
+    }
+
+    private fun renderHighlights() {
+        sportBarHost.visibility = View.GONE
+        content.removeAllViews(); adapters.clear()
+        if (highlights.isEmpty()) {
+            tvStatus.text = if (loadingHighlights) "Đang tải danh sách Highlight…" else "Chưa có video Highlight mới."
+            if (!loadingHighlights) loadHighlights(silent = true)
+            return
+        }
+        val search = EditText(this).apply {
+            hint = "Tìm trận, đội bóng hoặc giải đấu…"; setSingleLine(true); textSize = 14f
+            setTextColor(Color.WHITE); setHintTextColor(Glass.TEXT2); setPadding(dp(16), dp(10), dp(16), dp(10))
+            background = Glass.glass(this@MainActivity, 16f, tint = 0xD9101D2D.toInt()); setText(highlightQuery)
+            setOnEditorActionListener { _, actionId, _ -> if (actionId == EditorInfo.IME_ACTION_SEARCH) { highlightQuery = text?.toString().orEmpty(); render(true); true } else false }
+        }
+        content.addView(search, LinearLayout.LayoutParams(MATCH, dp(48)).also { it.bottomMargin = dp(10) })
+        val filtered = highlights.filter { highlightQuery.isBlank() || (it.title + " " + it.league).contains(highlightQuery, true) }
+        filtered.groupBy { it.league.ifBlank { "Highlight bóng đá" } }.forEach { (league, videos) ->
+            content.addView(TextView(this).apply { text = "$league  ·  ${videos.size} video"; setTextColor(Color.WHITE); textSize = 18f; setTypeface(typeface, Typeface.BOLD); setPadding(dp(4), dp(14), 0, dp(8)) })
+            videos.forEach { video ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    background = Glass.glass(this@MainActivity, 16f, tint = 0xD9101D2D.toInt()); setPadding(dp(10), dp(8), dp(12), dp(8))
+                    isFocusable = true; isClickable = true
+                    setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(video.url))) } }
                 }
-            } finally {
-                loadingHighlights = false
+                val thumb = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true }
+                if (video.thumbnail.isNotBlank()) thumb.load(video.thumbnail)
+                card.addView(thumb, LinearLayout.LayoutParams(dp(if (compact) 112 else 168), dp(82)))
+                val textCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
+                textCol.addView(TextView(this).apply { text = video.title; setTextColor(Color.WHITE); textSize = 14f; maxLines = 3; setTypeface(typeface, Typeface.BOLD) })
+                textCol.addView(TextView(this).apply { text = "▶  Xem video miễn phí trên YouTube"; setTextColor(Glass.AMBER); textSize = 11f; setPadding(0, dp(6), 0, 0) })
+                card.addView(textCol, LinearLayout.LayoutParams(0, WRAP, 1f))
+                content.addView(card, LinearLayout.LayoutParams(MATCH, WRAP).also { it.bottomMargin = dp(9) })
             }
         }
+        tvStatus.text = "${filtered.size} video từ các kênh phát hành công khai · Tự cập nhật"
+    }
+
+    private fun renderStandings() {
+        sportBarHost.visibility = View.GONE
+        content.removeAllViews(); adapters.clear()
+        val data = standings
+        if (data == null || data.competitions.isEmpty()) {
+            tvStatus.text = if (loadingStandings) "Đang tải bảng xếp hạng…" else "Chưa có dữ liệu bảng xếp hạng."
+            if (!loadingStandings) loadStandings(silent = true)
+            return
+        }
+        val tabs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+        val tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, dp(12)) }
+        data.competitions.forEach { comp ->
+            val tab = TextView(this).apply {
+                text = comp.name; textSize = 12f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
+                setPadding(dp(14), dp(10), dp(14), dp(10)); background = if (comp.code == selectedCompetition) Glass.accentButton(this@MainActivity, 18f) else Glass.button(this@MainActivity, 18f)
+                isFocusable = true; isClickable = true; setOnClickListener { selectedCompetition = comp.code; renderStandings() }
+            }
+            tabRow.addView(tab, LinearLayout.LayoutParams(WRAP, WRAP).also { it.rightMargin = dp(7) })
+        }
+        tabs.addView(tabRow); content.addView(tabs)
+        val comp = data.competitions.firstOrNull { it.code == selectedCompetition } ?: data.competitions.first()
+        content.addView(TextView(this).apply { text = "${comp.name}  ·  ${comp.season}"; setTextColor(Color.WHITE); textSize = 19f; setTypeface(typeface, Typeface.BOLD); setPadding(dp(4), dp(8), 0, dp(10)) })
+        fun cell(parent: LinearLayout, label: String, width: Int, weight: Float = 0f, align: Int = Gravity.CENTER) {
+            parent.addView(TextView(this@MainActivity).apply { text = label; setTextColor(Glass.TEXT2); textSize = 10f; gravity = align; maxLines = 1 }, if (weight > 0) LinearLayout.LayoutParams(0, WRAP, weight) else LinearLayout.LayoutParams(dp(width), WRAP))
+        }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = Glass.glass(this@MainActivity, 10f, tint = 0xCC12243A.toInt()); setPadding(dp(8), dp(9), dp(8), dp(9)) }
+        cell(header, "#", 26); cell(header, "ĐỘI BÓNG", 0, 1f, Gravity.START); cell(header, "TR", 28); cell(header, "T-H-B", 42); cell(header, "HS", 32); cell(header, "Đ", 28); content.addView(header)
+        comp.rows.forEach { team ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(10), dp(8), dp(10)); background = Glass.glass(this@MainActivity, 10f, tint = if (team.position <= 4) 0x553080C0 else 0x55102030) }
+            cell(row, team.position.toString(), 26)
+            row.addView(TextView(this).apply { text = team.team; setTextColor(Color.WHITE); textSize = 12f; maxLines = 2; setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP, 1f))
+            cell(row, team.played.toString(), 28); cell(row, "${team.won}-${team.drawn}-${team.lost}", 42); cell(row, (if (team.goalDifference > 0) "+" else "") + team.goalDifference, 32)
+            row.addView(TextView(this).apply { text = team.points.toString(); setTextColor(Glass.AMBER); textSize = 13f; gravity = Gravity.CENTER; setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(dp(28), WRAP))
+            content.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(3) })
+        }
+        tvStatus.text = "Cập nhật: ${data.updatedAt.ifBlank { "theo lịch tự động" }} · ${comp.rows.size} đội"
     }
 
     // ---------- hiển thị ----------
@@ -482,10 +575,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render(force: Boolean = false) {
-        val sourceItems = if (activeSection == "highlight") highlights else all
-        if (sourceItems.isEmpty() && activeSection != "standings") {
+        if (activeSection == "standings") { renderStandings(); return }
+        if (activeSection == "highlight") { renderHighlights(); return }
+        val sourceItems = all
+        if (sourceItems.isEmpty()) {
             if (force) content.removeAllViews()
-            if (activeSection == "highlight" && !loadingHighlights) loadHighlights(silent = true)
             return
         }
         val now = System.currentTimeMillis()
@@ -493,43 +587,16 @@ class MainActivity : AppCompatActivity() {
         val hid = hidden()
         val sport = currentSport()
         val liveOnly = prefs.getBoolean("live_only", false)
-        val query = if (activeSection == "highlight") highlightQuery.trim() else ""
         val items = sourceItems.map { it to it.state(now) }
-            .filter { pair -> query.isBlank() || listOfNotNull(pair.first.name, pair.first.group, pair.first.detail, pair.first.homeName, pair.first.awayName).any { it.contains(query, ignoreCase = true) } }
-            .filter { activeSection == "highlight" || ((!filter || it.second != State.ENDED) && it.first.group !in hid) }
-            .filter { activeSection == "highlight" || !liveOnly || it.second == State.LIVE }
-            .filter { activeSection == "highlight" || sport == null || it.first.sport == sport }
-        val sig = activeSection + filter.toString() + liveOnly.toString() + (sport?.name ?: "") + hid.sorted().joinToString(",") + query + "#" +
+            .filter { !filter || it.second != State.ENDED }
+            .filter { it.first.group !in hid }
+            .filter { !liveOnly || it.second == State.LIVE }
+            .filter { sport == null || it.first.sport == sport }
+        val sig = activeSection + filter.toString() + liveOnly.toString() + (sport?.name ?: "") + hid.sorted().joinToString(",") + "#" +
             items.joinToString("|") { it.first.name + it.first.url + it.first.detail + it.second }
         if (!force && sig == lastSig) return
         lastSig = sig
-
         content.removeAllViews(); adapters.clear()
-        if (activeSection == "standings") {
-            val title = "BẢNG XẾP HẠNG"
-            val detail = "Nguồn M3U hiện tại chưa cung cấp dữ liệu bảng xếp hạng."
-            content.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                background = Glass.glass(this@MainActivity, 22f, tint = 0xC9101D2D.toInt())
-                setPadding(dp(24), dp(34), dp(24), dp(34))
-                addView(TextView(this@MainActivity).apply {
-                    text = "▤"
-                    textSize = 42f; gravity = Gravity.CENTER; setTextColor(Glass.AMBER)
-                }, LinearLayout.LayoutParams(MATCH, WRAP))
-                addView(TextView(this@MainActivity).apply {
-                    text = title; textSize = 22f; gravity = Gravity.CENTER
-                    setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD)
-                    setPadding(0, dp(10), 0, dp(8))
-                })
-                addView(TextView(this@MainActivity).apply {
-                    text = detail; textSize = 13f; gravity = Gravity.CENTER
-                    setTextColor(Glass.TEXT2)
-                })
-            }, LinearLayout.LayoutParams(MATCH, WRAP).also { it.topMargin = dp(28) })
-            tvStatus.text = "Thống kê giải đấu"
-            return
-        }
         tvStatus.text = when {
             items.isEmpty() && activeSection == "highlight" && highlightQuery.isNotBlank() -> "Không tìm thấy video phù hợp với từ khóa “$highlightQuery”."
             items.isEmpty() && liveOnly -> "Hiện chưa có trận đang trực tiếp phù hợp với bộ lọc. Bấm “Trực tiếp” lần nữa để xem tất cả."
