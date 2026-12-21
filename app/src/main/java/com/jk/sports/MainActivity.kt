@@ -540,8 +540,15 @@ class MainActivity : AppCompatActivity() {
         data.competitions.forEach { comp ->
             val tab = TextView(this).apply {
                 text = comp.name; textSize = 12f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.WHITE)
+                tag = comp.code
                 setPadding(dp(14), dp(10), dp(14), dp(10)); background = if (comp.code == selectedCompetition) Glass.accentButton(this@MainActivity, 18f) else Glass.button(this@MainActivity, 18f)
-                isFocusable = true; isClickable = true; setOnClickListener { selectedCompetition = comp.code; renderStandings() }
+                isFocusable = true; isClickable = true
+                setOnClickListener {
+                    selectedCompetition = comp.code
+                    renderStandings()
+                    // Giữ focus tại đúng giải vừa chọn để điều khiển bằng remote liên tục.
+                    content.post { content.findViewWithTag<View>(comp.code)?.requestFocus() }
+                }
             }
             tabRow.addView(tab, LinearLayout.LayoutParams(WRAP, WRAP).also { it.rightMargin = dp(7) })
         }
@@ -614,8 +621,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render(force: Boolean = false) {
-        if (activeSection == "standings") { renderStandings(); return }
-        if (activeSection == "highlight") { renderHighlights(); return }
+        // tick() gọi render() mỗi giây để cập nhật trạng thái trận đấu.
+        // Không dựng lại hai màn hình tĩnh này theo từng giây: việc removeAllViews()
+        // liên tục làm mất focus D-pad trên Android TV và khiến focus quay về Trang chủ.
+        if (activeSection == "standings" || activeSection == "highlight") return
         val sourceItems = all
         if (sourceItems.isEmpty()) {
             if (force) content.removeAllViews()
