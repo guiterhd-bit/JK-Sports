@@ -546,7 +546,7 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener {
                     selectedCompetition = comp.code
                     renderStandings()
-                    // Giữ focus tại đúng giải vừa chọn để điều khiển bằng remote liên tục.
+                    // Sau khi dựng lại tab, trả focus về đúng giải vừa chọn.
                     content.post { content.findViewWithTag<View>(comp.code)?.requestFocus() }
                 }
             }
@@ -621,10 +621,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render(force: Boolean = false) {
-        // tick() gọi render() mỗi giây để cập nhật trạng thái trận đấu.
-        // Không dựng lại hai màn hình tĩnh này theo từng giây: việc removeAllViews()
-        // liên tục làm mất focus D-pad trên Android TV và khiến focus quay về Trang chủ.
-        if (activeSection == "standings" || activeSection == "highlight") return
+        // Chỉ bỏ qua lần render định kỳ từ tick() để không làm mất focus D-pad.
+        // Khi chuyển mục hoặc dữ liệu tải xong (render(true)), vẫn phải dựng đúng màn hình.
+        if (!force && (activeSection == "standings" || activeSection == "highlight")) return
+        if (activeSection == "standings") { renderStandings(); return }
+        if (activeSection == "highlight") { renderHighlights(); return }
         val sourceItems = all
         if (sourceItems.isEmpty()) {
             if (force) content.removeAllViews()
