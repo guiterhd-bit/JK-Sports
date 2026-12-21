@@ -47,7 +47,7 @@ object SportsData {
             }
             if (rows.isNotEmpty()) comps += Competition(c.optString("code"), c.optString("name"), c.optString("season"), rows)
         }
-        StandingsResult(json.optString("updatedAt"), comps)
+        return StandingsResult(json.optString("updatedAt"), comps)
     }
 
     suspend fun loadHighlights(): List<Highlight> {
