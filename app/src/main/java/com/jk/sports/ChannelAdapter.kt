@@ -56,22 +56,44 @@ class ChannelAdapter(
         val card = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
+            // Chặn focus rơi vào các thành phần con (logo/tên đội); toàn bộ thẻ
+            // là một điểm focus duy nhất để điều khiển chính xác bằng D-pad/remote.
             isFocusable = true
+            isFocusableInTouchMode = true
             isClickable = true
+            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             setPadding(dp(8), dp(8), dp(8), dp(8))
             layoutParams = RecyclerView.LayoutParams(if (gridMode) ViewGroup.LayoutParams.MATCH_PARENT else dp(244), dp(if (gridMode) 166 else 174)).also { if (!gridMode) it.rightMargin = dp(10) }
-            // Android TV: làm nổi bật rõ thẻ đang được remote chọn.
-            // Trước đây thẻ chỉ có nền/viền cố định nên trạng thái focus khó nhận biết.
+
             fun cardShape(fill: Int, stroke: Int, strokeWidth: Int) = GradientDrawable().apply {
                 cornerRadius = dp(15).toFloat()
                 setColor(fill)
                 setStroke(dp(strokeWidth), stroke)
             }
+            val normalFill = 0xE9081B3A.toInt()
+            val normalStroke = 0xFF16A9FF.toInt()
+            val focusFill = 0xFF25496D.toInt()
+            val focusStroke = 0xFFFFB347.toInt()
             background = StateListDrawable().apply {
-                val focused = cardShape(0xFF25496D.toInt(), 0xFFFFB347.toInt(), 4)
-                addState(intArrayOf(android.R.attr.state_focused), focused)
-                addState(intArrayOf(android.R.attr.state_pressed), focused)
-                addState(intArrayOf(), cardShape(0xE9081B3A.toInt(), 0xFF16A9FF.toInt(), 1))
+                addState(intArrayOf(android.R.attr.state_focused), cardShape(focusFill, focusStroke, 4))
+                addState(intArrayOf(android.R.attr.state_pressed), cardShape(focusFill, focusStroke, 4))
+                addState(intArrayOf(), cardShape(normalFill, normalStroke, 1))
+            }
+            // Listener chủ động cập nhật nền thay vì phụ thuộc riêng vào selector:
+            // một số firmware Android TV không refresh state_focused ổn định trong grid.
+            setOnFocusChangeListener { view, hasFocus ->
+                view.background = cardShape(
+                    if (hasFocus) focusFill else normalFill,
+                    if (hasFocus) focusStroke else normalStroke,
+                    if (hasFocus) 4 else 1
+                )
+                view.animate().cancel()
+                view.animate()
+                    .scaleX(if (hasFocus) 1.035f else 1f)
+                    .scaleY(if (hasFocus) 1.035f else 1f)
+                    .translationZ(if (hasFocus) dp(8).toFloat() else 0f)
+                    .setDuration(120)
+                    .start()
             }
         }
 
