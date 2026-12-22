@@ -508,9 +508,9 @@ class MainActivity : AppCompatActivity() {
                     background = Glass.glass(this@MainActivity, 16f, tint = 0xD9101D2D.toInt()); setPadding(dp(10), dp(8), dp(12), dp(8))
                     isFocusable = true; isClickable = true
                     setOnClickListener {
-                        startActivity(Intent(this@MainActivity, YoutubePlayerActivity::class.java)
-                            .putExtra(YoutubePlayerActivity.EXTRA_URL, video.url)
-                            .putExtra(YoutubePlayerActivity.EXTRA_TITLE, video.title))
+                        startActivity(Intent(this@MainActivity, PlayerActivity::class.java)
+                            .putExtra("url", video.url + "|Referer=https://vebo9.cc/highlights/&Origin=https://vebo9.cc")
+                            .putExtra("name", video.title))
                     }
                 }
                 val thumb = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true }
@@ -518,12 +518,12 @@ class MainActivity : AppCompatActivity() {
                 card.addView(thumb, LinearLayout.LayoutParams(dp(if (compact) 112 else 168), dp(82)))
                 val textCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
                 textCol.addView(TextView(this).apply { text = video.title; setTextColor(Color.WHITE); textSize = 14f; maxLines = 3; setTypeface(typeface, Typeface.BOLD) })
-                textCol.addView(TextView(this).apply { text = "▶  Xem video miễn phí trên YouTube"; setTextColor(Glass.AMBER); textSize = 11f; setPadding(0, dp(6), 0, 0) })
+                textCol.addView(TextView(this).apply { text = "▶  Phát Highlight · Vebo HLS"; setTextColor(Glass.AMBER); textSize = 11f; setPadding(0, dp(6), 0, 0) })
                 card.addView(textCol, LinearLayout.LayoutParams(0, WRAP, 1f))
                 content.addView(card, LinearLayout.LayoutParams(MATCH, WRAP).also { it.bottomMargin = dp(9) })
             }
         }
-        tvStatus.text = "${filtered.size} video từ các kênh phát hành công khai · Tự cập nhật"
+        tvStatus.text = "${filtered.size} video từ Vebo · Tự đồng bộ hằng ngày"
     }
 
     private fun renderStandings() {

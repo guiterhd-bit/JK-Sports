@@ -6,7 +6,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Dữ liệu BXH và video highlight do GitHub Actions tổng hợp, không gọi API bên thứ ba từ TV. */
+/** BXH và Highlight Vebo được GitHub Actions đồng bộ; TV chỉ tải JSON đã chuẩn hóa. */
 object SportsData {
     private const val BASE = "https://raw.githubusercontent.com/guiterhd-bit/JK-Sports/main/data/"
 
@@ -57,7 +57,9 @@ object SportsData {
             for (i in 0 until array.length()) {
                 val v = array.optJSONObject(i) ?: continue
                 val url = v.optString("url")
-                if (!url.startsWith("https://www.youtube.com/watch?v=") && !url.startsWith("https://youtu.be/")) continue
+                val isHls = (url.startsWith("https://") || url.startsWith("http://")) &&
+                    url.contains(".m3u8", ignoreCase = true)
+                if (!isHls) continue
                 add(Highlight(v.optString("title"), v.optString("league"), url,
                     v.optString("thumbnail"), v.optString("publishedAt")))
             }

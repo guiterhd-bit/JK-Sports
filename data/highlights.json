@@ -1,173 +1,231 @@
 {
-  "updatedAt": "2026-12-21 21:07 UTC",
+  "source": "vebo9.cc",
+  "updatedAt": "2026-12-22 00:00 UTC (seed from supplied Vebo page 2)",
+  "totalRecords": 16,
   "videos": [
     {
-      "title": "MAXI SINTESI MILAN-COMO 1-1 | EXTENDED HIGHLIGHTS | SERIE A ENILIVE 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=G0nTI6xeOvk",
-      "thumbnail": "https://i.ytimg.com/vi/G0nTI6xeOvk/hqdefault.jpg",
-      "publishedAt": "2026-12-21T11:00:17+00:00"
-    },
-    {
-      "title": "MILAN-COMO 1-1 | EXTENDED HIGHLIGHTS | SERIE A 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=BVdgFH-eSJc",
-      "thumbnail": "https://i.ytimg.com/vi/BVdgFH-eSJc/hqdefault.jpg",
-      "publishedAt": "2026-12-21T11:00:09+00:00"
-    },
-    {
-      "title": "JUVE MEAN BUSINESS 😮‍💨 | ROMA-JUVENTUS CINEMATIC HIGHLIGHTS | Serie A 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=PEaTsZeiQ_s",
-      "thumbnail": "https://i.ytimg.com/vi/PEaTsZeiQ_s/hqdefault.jpg",
-      "publishedAt": "2026-12-21T09:00:22+00:00"
-    },
-    {
-      "title": "Poker Al Gewiss Stadium! | ATALANTA-NAPOLI | HIGHLIGHTS | SERIE A ENILIVE 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=DDCdCuphkI4",
-      "thumbnail": "https://i.ytimg.com/vi/DDCdCuphkI4/hqdefault.jpg",
-      "publishedAt": "2026-12-21T01:44:09+00:00"
-    },
-    {
-      "title": "No Christmas Gifts From Hoffenheim! | UNION BERLIN - HOFFENHEIM | Highlights | MD 14 – Bundesliga",
+      "id": "6b28921ac8936f82e59d7cbb",
+      "title": "Schalke 04 vs Borussia Monchengladbach",
       "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=qR4RD_9RRCs",
-      "thumbnail": "https://i.ytimg.com/vi/qR4RD_9RRCs/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:40+00:00"
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-2b5e3884-ed9f-480e-bafc-5151219ebc38/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/b9d991486b654701ab6132ba99d6c222.jpg",
+      "publishedAt": "2026-12-20T18:30:00+00:00",
+      "matchTimeEpoch": 1797791400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/94e565f0182c459ab1d76bc2c67ba277.png",
+      "homeName": "Schalke 04",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/40d4eac73b494b9dab5bd9540b1a034c.png",
+      "awayName": "Borussia Monchengladbach",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/999c033d7cd14dc38d05a0957f3230b4.png"
     },
     {
-      "title": "Back To Their Old Selves! | FC BAYERN - WERDER BREMEN | Highlights | Matchday 14 – Bundesliga",
+      "id": "6b28949fc8936f82e59d806b",
+      "title": "Union Berlin vs TSG Hoffenheim",
       "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=a3NmDsi1Lv0",
-      "thumbnail": "https://i.ytimg.com/vi/a3NmDsi1Lv0/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:37+00:00"
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-ca8072fa-27d6-40c1-a45f-5a5d594cf455/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/1c9ed5716cb6459e94e42e67cbee2041.jpg",
+      "publishedAt": "2026-12-20T16:30:00+00:00",
+      "matchTimeEpoch": 1797784200,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/94e565f0182c459ab1d76bc2c67ba277.png",
+      "homeName": "Union Berlin",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/ac79385829eb4a23a0485412131d13b2.png",
+      "awayName": "TSG Hoffenheim",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/b8e6ee09d2414834b547c3a955dab99b.png"
     },
     {
-      "title": "CELTA 0 - 2 ATLÉTICO DE MADRID | RESUMEN LALIGA EA SPORTS",
-      "league": "La Liga",
-      "url": "https://www.youtube.com/watch?v=FmAEostCPEQ",
-      "thumbnail": "https://i.ytimg.com/vi/FmAEostCPEQ/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:36+00:00"
-    },
-    {
-      "title": "Leverkusen top at Christmas! | BAYER 04 LEVERKUSEN - EINTRACHT FRANKFURT | Highlights | Bundesliga",
+      "id": "6b2896c1c8936f82e59d83f5",
+      "title": "SC Freiburg vs VfB Stuttgart",
       "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=go06uDxu0Bk",
-      "thumbnail": "https://i.ytimg.com/vi/go06uDxu0Bk/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:20+00:00"
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-45632095-8177-4cfa-8d6d-86034945ed20/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/a91d2a6e3dce43008ae6c85131b70ae5.jpg",
+      "publishedAt": "2026-12-20T14:30:00+00:00",
+      "matchTimeEpoch": 1797777000,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/94e565f0182c459ab1d76bc2c67ba277.png",
+      "homeName": "SC Freiburg",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/ada3b68a2041492b93106bce7e5ee986.png",
+      "awayName": "VfB Stuttgart",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/58d10af2e12e4ed18ee9de02c0c4235e.png"
     },
     {
-      "title": "Wild 5-Goal Battle! | FC AUGSBURG - SC PADERBORN | Highlights | Matchday 14 – Bundesliga 2026/27",
+      "id": "6b278a44c8936f82e59c946a",
+      "title": "Liverpool vs Tottenham Hotspur",
+      "league": "English Premier League",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-36379fe0-f888-4b36-a654-d47413fcefc2/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/8553829c01a04901906beb407935cc84.jpg",
+      "publishedAt": "2026-12-19T17:30:00+00:00",
+      "matchTimeEpoch": 1797701400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/ec6a685bcbc7413d9165918787e889fd.png",
+      "homeName": "Liverpool",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/b3df4496e857030cbd50532969bad9a6.png",
+      "awayName": "Tottenham Hotspur",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/25f7ecf7a7274adfad2f458d1cca63d2.png"
+    },
+    {
+      "id": "6b278221c8936f82e59c89a5",
+      "title": "Bournemouth AFC vs Coventry City",
+      "league": "English Premier League",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-b615f214-1b7e-4f26-8326-74736089c6d6/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/8b53b879e4d84088a8e1af6bafe8e9c5.jpg",
+      "publishedAt": "2026-12-19T15:00:00+00:00",
+      "matchTimeEpoch": 1797692400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/ec6a685bcbc7413d9165918787e889fd.png",
+      "homeName": "Bournemouth AFC",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/932f872b378d4c9280f2f898b8c42905.png",
+      "awayName": "Coventry City",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/53e7ec5b7e144f6b8c52a49599dc37ef.png"
+    },
+    {
+      "id": "6b2791f3c8936f82e59c9d8c",
+      "title": "Manchester City vs Hull City",
+      "league": "English Premier League",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-7dd92f90-2de4-4c11-99c0-a5b0db9ffc56/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/a017d92f64134509a6d3b6a70d1504a8.jpg",
+      "publishedAt": "2026-12-19T15:00:00+00:00",
+      "matchTimeEpoch": 1797692400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/ec6a685bcbc7413d9165918787e889fd.png",
+      "homeName": "Manchester City",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/ec2c30faf28746e7b60788b56ae1b6e3.png",
+      "awayName": "Hull City",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/3ea224dc0d114b898a52b6bf2c525d29.png"
+    },
+    {
+      "id": "6b27accec8936f82e59cb59e",
+      "title": "Leeds United vs Fulham",
+      "league": "English Premier League",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-e996082f-fe82-4911-8557-a5851b5f39e2/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/84d4bd693496466d83d5508ea3648822.jpg",
+      "publishedAt": "2026-12-19T15:00:00+00:00",
+      "matchTimeEpoch": 1797692400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/ec6a685bcbc7413d9165918787e889fd.png",
+      "homeName": "Leeds United",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/4aa578d66de64e7cb0d61073529bcb07.png",
+      "awayName": "Fulham",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/01ac732387904b048bc6982a4f45670f.png"
+    },
+    {
+      "id": "6b27c669716b74bd2ffb802c",
+      "title": "Brentford vs Newcastle United",
+      "league": "English Premier League",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/jednm9whz0ryox8/n54qllhny699qvy/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/0d6934f7c4ba437897fc0fce7ef91124.jpg",
+      "publishedAt": "2026-12-19T12:30:00+00:00",
+      "matchTimeEpoch": 1797683400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/ec6a685bcbc7413d9165918787e889fd.png",
+      "homeName": "Brentford",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/f8798c222324463e80a40f1179a0e2b0.png",
+      "awayName": "Newcastle United",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/7d4b8f9a64624fa5bc64080b6f137780.png"
+    },
+    {
+      "id": "6b27624fc8936f82e59c650c",
+      "title": "Barcelona vs Real Sociedad",
+      "league": "Spanish La Liga",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-1e087c42-cf5c-4712-ab26-e33ba5b97986/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/465026bef7824f0c9341ba2279719a0e.jpg",
+      "publishedAt": "2026-12-19T20:00:00+00:00",
+      "matchTimeEpoch": 1797710400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/3f3a136c558e4aefa30f173ea58e8490.png",
+      "homeName": "Barcelona",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/c88eb303b56b45b088944ed95dc3d443.png",
+      "awayName": "Real Sociedad",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/7a53e6d23881468e94c000bc6db40c3a.png"
+    },
+    {
+      "id": "6b27735cc8936f82e59c7b2e",
+      "title": "CA Osasuna vs Villarreal CF",
+      "league": "Spanish La Liga",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-4fcad4b8-8f15-411b-a562-01391cd55e80/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/974f170c92a043cc8bab527b08024c85.jpg",
+      "publishedAt": "2026-12-19T17:30:00+00:00",
+      "matchTimeEpoch": 1797701400,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/3f3a136c558e4aefa30f173ea58e8490.png",
+      "homeName": "CA Osasuna",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/08bced4593f94f6fa92bb6fb509e1f1f.png",
+      "awayName": "Villarreal CF",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/c23f7906c95f439eafebb8575c30e7e3.png"
+    },
+    {
+      "id": "6b2777b5c8936f82e59c802b",
+      "title": "Valencia CF vs Espanyol",
+      "league": "Spanish La Liga",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-29d02077-592e-4a16-a3d0-9718a4ee1ff1/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/1aec1cd59f5f4ac6b0a40a6b39d3893c.jpg",
+      "publishedAt": "2026-12-19T15:15:00+00:00",
+      "matchTimeEpoch": 1797693300,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/3f3a136c558e4aefa30f173ea58e8490.png",
+      "homeName": "Valencia CF",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/6beb8cab3280430894cab3befb314724.png",
+      "awayName": "Espanyol",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/4cafa9091c17436c940653e5d9982aed.png"
+    },
+    {
+      "id": "6b276b2cc8936f82e59c7381",
+      "title": "Sevilla FC vs Racing Santander",
+      "league": "Spanish La Liga",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-820cbfc3-78c0-40fc-8394-f823e44fb297/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/705cec0d8e544c6db112e2a3f2949b5c.jpg",
+      "publishedAt": "2026-12-19T13:00:00+00:00",
+      "matchTimeEpoch": 1797685200,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/3f3a136c558e4aefa30f173ea58e8490.png",
+      "homeName": "Sevilla FC",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/360f9f49de8244c09f74f32c5df6d548.png",
+      "awayName": "Racing Santander",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/0747bed6010b493bbb243d7aaeb7e4a0.png"
+    },
+    {
+      "id": "6b2763aac8936f82e59c6727",
+      "title": "AS Roma vs Juventus",
+      "league": "Italian Serie A",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-b79df7d0-1c3e-476a-beec-f6a08f9d417e/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/77fc35094b754fe9ad06f75fdd890bc5.jpg",
+      "publishedAt": "2026-12-19T19:45:00+00:00",
+      "matchTimeEpoch": 1797709500,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/9fb71d5c81624eed8c9a3cfa301fc19a.png",
+      "homeName": "AS Roma",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/7a192686d30c1ad031d2fb605eaf2f2a.png",
+      "awayName": "Juventus",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/3b1eace38b5847ab87a09bbdd885f1c4.png"
+    },
+    {
+      "id": "6b276a17c8936f82e59c71c3",
+      "title": "AC Milan vs Como",
+      "league": "Italian Serie A",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-f5f17736-2560-465a-b5a6-32914f47ab27/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/139ac0c9277b46668fa209e7fa0f46e5.jpg",
+      "publishedAt": "2026-12-19T17:00:00+00:00",
+      "matchTimeEpoch": 1797699600,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/9fb71d5c81624eed8c9a3cfa301fc19a.png",
+      "homeName": "AC Milan",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/4fda9a77bc9c4d8c97d68f792dbb95d1.png",
+      "awayName": "Como",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/1c6cbee0ec814ae9bd3748ecaadf2cd9.png"
+    },
+    {
+      "id": "6b27651cc8936f82e59c6d28",
+      "title": "Bayer 04 Leverkusen vs Eintracht Frankfurt",
       "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=Vqofn9vylBY",
-      "thumbnail": "https://i.ytimg.com/vi/Vqofn9vylBY/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:18+00:00"
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-4b55be9b-19f8-4a8c-b7dd-8a076fe11b44/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/0a9095c6979f407b85361c3540927240.jpg",
+      "publishedAt": "2026-12-19T14:30:00+00:00",
+      "matchTimeEpoch": 1797690600,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/94e565f0182c459ab1d76bc2c67ba277.png",
+      "homeName": "Bayer 04 Leverkusen",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/dde60194018144009e079fc9c0af9090.png",
+      "awayName": "Eintracht Frankfurt",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/e128d7b1a15940bb8e526fae5ce87ddc.png"
     },
     {
-      "title": "SCHALKE FINALLY SCORES AT HOME! | SCHALKE 04 - BORUSSIA M'GLADBACH | Highlights | MD 14 – Bundesliga",
-      "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=BEtKOwpf41s",
-      "thumbnail": "https://i.ytimg.com/vi/BEtKOwpf41s/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:13+00:00"
-    },
-    {
-      "title": "ALL HIGHLIGHTS | BUNDESLIGA | MATCHDAY 14",
-      "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=meaj6KWearc",
-      "thumbnail": "https://i.ytimg.com/vi/meaj6KWearc/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:13+00:00"
-    },
-    {
-      "title": "RC DEPORTIVO 0 - 3 REAL MADRID | RESUMEN LALIGA EA SPORTS",
-      "league": "La Liga",
-      "url": "https://www.youtube.com/watch?v=k3wn3ls1-UQ",
-      "thumbnail": "https://i.ytimg.com/vi/k3wn3ls1-UQ/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:05+00:00"
-    },
-    {
-      "title": "LAST MINUTE-Decision in Derby! | SC FREIBURG - VFB STUTTGART | Highlights | Matchday 14 – Bundesliga",
-      "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=OA_c_rJB9ls",
-      "thumbnail": "https://i.ytimg.com/vi/OA_c_rJB9ls/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:05+00:00"
-    },
-    {
-      "title": "Instant Reply! | SV ELVERSBERG - HAMBURGER SV | Highlights | Matchday 14 – Bundesliga 2026/27",
-      "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=LHSg2egUcxo",
-      "thumbnail": "https://i.ytimg.com/vi/LHSg2egUcxo/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:04+00:00"
-    },
-    {
-      "title": "Stunning Comeback! | MAINZ 05 - 1. FC KÖLN | Highlights | Matchday 14 – Bundesliga 2026/27",
-      "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=dt2uCqqHFO0",
-      "thumbnail": "https://i.ytimg.com/vi/dt2uCqqHFO0/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:03+00:00"
-    },
-    {
-      "title": "Nkunku double sinks Dortmund! | RB LEIPZIG - BORUSSIA DORTMUND | Highlights | MD 14 – Bundesliga",
-      "league": "Bundesliga",
-      "url": "https://www.youtube.com/watch?v=4WsdtOVA_Ac",
-      "thumbnail": "https://i.ytimg.com/vi/4WsdtOVA_Ac/hqdefault.jpg",
-      "publishedAt": "2026-12-20T23:00:02+00:00"
-    },
-    {
-      "title": "I Friulani Tornano A Vincere In Trasferta | GENOA-UDINESE | HIGHLIGHTS | SERIE A ENILIVE 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=_-HIzigaNIg",
-      "thumbnail": "https://i.ytimg.com/vi/_-HIzigaNIg/hqdefault.jpg",
-      "publishedAt": "2026-12-20T22:59:07+00:00"
-    },
-    {
-      "title": "Points Shared In Four-Goal Thriller | ATALANTA-NAPOLI | HIGHLIGHTS | Serie A 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=GMQVzvfaQkw",
-      "thumbnail": "https://i.ytimg.com/vi/GMQVzvfaQkw/hqdefault.jpg",
-      "publishedAt": "2026-12-20T22:13:18+00:00"
-    },
-    {
-      "title": "RC DEPORTIVO 0 - 3 REAL MADRID | RESUMEN LALIGA EA SPORTS",
-      "league": "La Liga",
-      "url": "https://www.youtube.com/watch?v=Y4707hCQ3as",
-      "thumbnail": "https://i.ytimg.com/vi/Y4707hCQ3as/hqdefault.jpg",
-      "publishedAt": "2026-12-20T22:06:25+00:00"
-    },
-    {
-      "title": "ALL The Weekend's Goals From Matchweek 16 | 2026/27 Premier League Highlights",
-      "league": "Ngoại hạng Anh",
-      "url": "https://www.youtube.com/watch?v=QxFm3IAXOl0",
-      "thumbnail": "https://i.ytimg.com/vi/QxFm3IAXOl0/hqdefault.jpg",
-      "publishedAt": "2026-12-20T22:00:34+00:00"
-    },
-    {
-      "title": "Il Toro Torna A Vincere! | TORINO-CAGLIARI | HIGHLIGHTS | SERIE A ENILIVE 2026/27",
-      "league": "Serie A",
-      "url": "https://www.youtube.com/watch?v=PwmVecpQEpg",
-      "thumbnail": "https://i.ytimg.com/vi/PwmVecpQEpg/hqdefault.jpg",
-      "publishedAt": "2026-12-20T19:59:07+00:00"
-    },
-    {
-      "title": "Best Conference League Saves From Matchday 6 | Highlights",
-      "league": "Champions League / UEFA",
-      "url": "https://www.youtube.com/watch?v=RqGNf4zBkXY",
-      "thumbnail": "https://i.ytimg.com/vi/RqGNf4zBkXY/hqdefault.jpg",
-      "publishedAt": "2026-12-19T12:00:25+00:00"
-    },
-    {
-      "title": "Aaron Bouwman wins Goal of the Day for Matchday 6!",
-      "league": "Champions League / UEFA",
-      "url": "https://www.youtube.com/watch?v=km2CQZ48jb0",
-      "thumbnail": "https://i.ytimg.com/vi/km2CQZ48jb0/hqdefault.jpg",
-      "publishedAt": "2026-12-18T18:00:31+00:00"
-    },
-    {
-      "title": "BEST Goals Conference League Goals Scored In Matchday 6 | Highlights",
-      "league": "Champions League / UEFA",
-      "url": "https://www.youtube.com/watch?v=df8djUaO9As",
-      "thumbnail": "https://i.ytimg.com/vi/df8djUaO9As/hqdefault.jpg",
-      "publishedAt": "2026-12-18T16:00:19+00:00"
+      "id": "6b2615cdc8936f82e59b62e7",
+      "title": "Lecce vs Inter Milan",
+      "league": "Italian Serie A",
+      "url": "https://highlight-cdn.fblive.eu.cc/highlights/local/browser-cae28775-09aa-4592-a6ae-4638d224e615/index.m3u8",
+      "thumbnail": "https://media1-global.cdnx.tech/stream/images/f631dbb9db00449d8b12e27ccbce7ec7.jpg",
+      "publishedAt": "2026-12-18T19:45:00+00:00",
+      "matchTimeEpoch": 1797623100,
+      "competitionLogo": "https://global-cdn.cdnx.tech/football/competition/9fb71d5c81624eed8c9a3cfa301fc19a.png",
+      "homeName": "Lecce",
+      "homeLogo": "https://global-cdn.cdnx.tech/football/team/28a386e37fde4527a230d963d6e0d8be.png",
+      "awayName": "Inter Milan",
+      "awayLogo": "https://global-cdn.cdnx.tech/football/team/a8cd83c5eca342bbafa6ab8134c27e80.png"
     }
   ]
 }
