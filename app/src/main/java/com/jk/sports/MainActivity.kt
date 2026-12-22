@@ -229,8 +229,6 @@ class MainActivity : AppCompatActivity() {
         }
         col.addView(ScrollView(this).apply {
             isVerticalScrollBarEnabled = false; clipToPadding = false
-            isFocusable = false
-            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             addView(content)
         }, LinearLayout.LayoutParams(MATCH, 0, 1f))
         shell.addView(col, LinearLayout.LayoutParams(0, MATCH, 1f))
@@ -506,9 +504,31 @@ class MainActivity : AppCompatActivity() {
             content.addView(TextView(this).apply { text = "$league  ·  ${videos.size} video"; setTextColor(Color.WHITE); textSize = 18f; setTypeface(typeface, Typeface.BOLD); setPadding(dp(4), dp(14), 0, dp(8)) })
             videos.forEach { video ->
                 val card = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    background = Glass.glass(this@MainActivity, 16f, tint = 0xD9101D2D.toInt()); setPadding(dp(10), dp(8), dp(12), dp(8))
-                    isFocusable = true; isClickable = true
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(10), dp(8), dp(12), dp(8))
+                    isFocusable = true
+                    isFocusableInTouchMode = false
+                    isClickable = true
+                    // Focus is applied to these Highlight rows (not ChannelAdapter).
+                    // Use a drawable with an explicit stroke so the focused row is
+                    // unmistakable on Android TV DPAD navigation.
+                    fun cardBackground(focused: Boolean) = GradientDrawable().apply {
+                        cornerRadius = dp(16).toFloat()
+                        setColor(if (focused) 0xF02B5D86.toInt() else 0xD9101D2D.toInt())
+                        setStroke(
+                            dp(if (focused) 3 else 1),
+                            if (focused) 0xFFFFB347.toInt() else 0x665DA9E8
+                        )
+                    }
+                    background = cardBackground(false)
+                    stateListAnimator = null
+                    setOnFocusChangeListener { view, hasFocus ->
+                        view.background = cardBackground(hasFocus)
+                        view.scaleX = if (hasFocus) 1.025f else 1f
+                        view.scaleY = if (hasFocus) 1.025f else 1f
+                        view.elevation = if (hasFocus) dp(10).toFloat() else dp(2).toFloat()
+                    }
                     setOnClickListener {
                         startActivity(Intent(this@MainActivity, PlayerActivity::class.java)
                             .putExtra("url", video.url + "|Referer=https://vebo9.cc/highlights/&Origin=https://vebo9.cc")
@@ -776,14 +796,8 @@ class MainActivity : AppCompatActivity() {
                 adapter = ad
                 itemAnimator = null
                 clipToPadding = false
-                clipChildren = false
                 overScrollMode = View.OVER_SCROLL_NEVER
                 isNestedScrollingEnabled = false
-                // Để DPAD chuyển focus trực tiếp tới từng thẻ trong adapter.
-                isFocusable = false
-                isFocusableInTouchMode = false
-                descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
-                setPreserveFocusAfterLayout(true)
             }, LinearLayout.LayoutParams(MATCH, WRAP).also { if (highlightMode) it.bottomMargin = dp(12) })
         }
     }
