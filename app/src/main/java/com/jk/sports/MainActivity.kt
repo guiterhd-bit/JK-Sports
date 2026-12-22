@@ -229,6 +229,8 @@ class MainActivity : AppCompatActivity() {
         }
         col.addView(ScrollView(this).apply {
             isVerticalScrollBarEnabled = false; clipToPadding = false
+            isFocusable = false
+            descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             addView(content)
         }, LinearLayout.LayoutParams(MATCH, 0, 1f))
         shell.addView(col, LinearLayout.LayoutParams(0, MATCH, 1f))
@@ -774,8 +776,14 @@ class MainActivity : AppCompatActivity() {
                 adapter = ad
                 itemAnimator = null
                 clipToPadding = false
+                clipChildren = false
                 overScrollMode = View.OVER_SCROLL_NEVER
                 isNestedScrollingEnabled = false
+                // Để DPAD chuyển focus trực tiếp tới từng thẻ trong adapter.
+                isFocusable = false
+                isFocusableInTouchMode = false
+                descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+                setPreserveFocusAfterLayout(true)
             }, LinearLayout.LayoutParams(MATCH, WRAP).also { if (highlightMode) it.bottomMargin = dp(12) })
         }
     }
