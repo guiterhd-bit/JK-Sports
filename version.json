@@ -1,7 +1,7 @@
 {
   "applicationId": "com.jk.sports",
-  "versionCode": 33,
-  "versionName": "1.33",
-  "apkUrl": "https://github.com/guiterhd-bit/JK-Sports/releases/download/build-33/app-release.apk",
-  "notes": "Add files via upload"
+  "versionCode": 34,
+  "versionName": "1.34",
+  "apkUrl": "https://github.com/guiterhd-bit/JK-Sports/releases/download/build-34/app-release.apk",
+  "notes": "Delete app/src/main/java/com/jk/sports/YoutubePlayerActivity.kt"
 }
