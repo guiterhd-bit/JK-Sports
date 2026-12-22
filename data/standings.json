@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 21:07 UTC",
+  "updatedAt": "2026-12-22 06:48 UTC",
   "competitions": [
     {
       "code": "PL",
@@ -792,13 +792,13 @@
           "team": "Real Betis",
           "crest": "https://crests.football-data.org/90.png",
           "playedGames": 17,
-          "won": 10,
+          "won": 9,
           "draw": 4,
-          "lost": 3,
+          "lost": 4,
           "goalsFor": 29,
-          "goalsAgainst": 23,
-          "goalDifference": 6,
-          "points": 34
+          "goalsAgainst": 25,
+          "goalDifference": 4,
+          "points": 31
         },
         {
           "position": 5,
@@ -815,6 +815,19 @@
         },
         {
           "position": 6,
+          "team": "Athletic",
+          "crest": "https://crests.football-data.org/77.png",
+          "playedGames": 17,
+          "won": 7,
+          "draw": 6,
+          "lost": 4,
+          "goalsFor": 28,
+          "goalsAgainst": 18,
+          "goalDifference": 10,
+          "points": 27
+        },
+        {
+          "position": 7,
           "team": "Villarreal",
           "crest": "https://crests.football-data.org/94.png",
           "playedGames": 17,
@@ -827,7 +840,7 @@
           "points": 27
         },
         {
-          "position": 7,
+          "position": 8,
           "team": "Real Sociedad",
           "crest": "https://crests.football-data.org/92.png",
           "playedGames": 18,
@@ -838,19 +851,6 @@
           "goalsAgainst": 37,
           "goalDifference": -9,
           "points": 25
-        },
-        {
-          "position": 8,
-          "team": "Athletic",
-          "crest": "https://crests.football-data.org/77.png",
-          "playedGames": 17,
-          "won": 6,
-          "draw": 6,
-          "lost": 5,
-          "goalsFor": 26,
-          "goalsAgainst": 18,
-          "goalDifference": 8,
-          "points": 24
         },
         {
           "position": 9,
